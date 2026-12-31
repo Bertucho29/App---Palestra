@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Palaestra — Fuerza &amp; Guardias</title>
+
+    <!-- Meta tags PWA para instalar como App en iPhone / Android -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Palaestra">
+    <meta name="theme-color" content="#F4F0E6">
+
+    <!-- Icono SVG en línea -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23F4F0E6' stroke='%238C3B2B' stroke-width='4'/%3E%3Cpath d='M25 25 H75 M30 25 V75 M70 25 V75 M50 25 V75 M20 75 H80' stroke='%238C3B2B' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23F4F0E6' stroke='%238C3B2B' stroke-width='4'/%3E%3Cpath d='M25 25 H75 M30 25 V75 M70 25 V75 M50 25 V75 M20 75 H80' stroke='%238C3B2B' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Cinzel', 'Cormorant Garamond', 'Georgia', 'serif'],
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    },
+                    colors: {
+                        parchment: '#F4F0E6',
+                        travertine: '#EAE3D2',
+                        marble: '#FAF8F3',
+                        ink: '#1F1E1C',
+                        inkMuted: '#5A554C',
+                        terracotta: '#8C3B2B',
+                        terracottaDark: '#6E2D20',
+                        bronze: '#B59F76',
+                        bronzeLight: '#D8CCB4',
+                        olive: '#4A5741',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #F4F0E6;
+            color: #1F1E1C;
+            -webkit-tap-highlight-color: transparent;
+            padding-bottom: 112px;
+        }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #F4F0E6; }
+        ::-webkit-scrollbar-thumb { background: #B59F76; border-radius: 4px; }
+
+        .tab-active {
+            color: #FAF8F3;
+            background-color: #8C3B2B;
+            border-color: #8C3B2B;
+        }
+        .set-checkbox:checked + span {
+            background-color: #8C3B2B;
+            border-color: #8C3B2B;
+            color: #FAF8F3;
+        }
+        .classical-rule {
+            height: 1px;
+            background: linear-gradient(to right, transparent, #B59F76, transparent);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen selection:bg-terracotta/20">
+
+    <div class="max-w-xl mx-auto px-3.5 sm:px-4 pt-6">
+
+        <!-- Cabecera clásica -->
+        <header class="text-center mb-5">
+            <h1 class="font-serif text-3xl font-bold tracking-[0.08em] text-ink">PALAESTRA</h1>
+            <div class="classical-rule w-32 mx-auto mt-2"></div>
+        </header>
+
+        <!-- Navegación por Pestañas -->
+        <nav class="grid grid-cols-4 gap-1.5 mb-5 bg-travertine p-1 rounded-xl border border-bronze">
+            <button id="tab-btn-today" onclick="switchTab('today')" class="tab-active border border-transparent py-2 px-1.5 rounded-lg text-[11px] font-semibold tracking-wide transition">
+                Entreno
+            </button>
+            <button id="tab-btn-history" onclick="switchTab('history')" class="text-inkMuted border border-transparent py-2 px-1.5 rounded-lg text-[11px] font-semibold tracking-wide transition hover:text-ink">
+                Historial
+            </button>
+            <button id="tab-btn-glossary" onclick="switchTab('glossary')" class="text-inkMuted border border-transparent py-2 px-1.5 rounded-lg text-[11px] font-semibold tracking-wide transition hover:text-ink">
+                Glosario
+            </button>
+            <button id="tab-btn-new" onclick="switchTab('new')" class="text-terracotta border border-transparent py-2 px-1.5 rounded-lg text-[11px] font-bold tracking-wide transition hover:text-terracottaDark">
+                + Nueva/JSON
+            </button>
+        </nav>
+
+        <!-- ==================== PESTAÑA 1: ENTRENO ==================== -->
+        <main id="tab-today" class="space-y-4">
+
+            <!-- Selector de Día con Calendario Desplegable -->
+            <div class="bg-marble border border-bronze rounded-xl p-3.5 shadow-sm space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <span class="block text-[10px] uppercase tracking-[0.18em] text-inkMuted font-semibold">Día seleccionado</span>
+                        <div id="selected-date-label" class="font-serif text-sm sm:text-base font-bold text-ink capitalize mt-0.5">--</div>
+                    </div>
+                    <button onclick="toggleCalendar()" id="btn-toggle-calendar" class="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-lg bg-travertine hover:bg-bronzeLight text-ink border border-bronzeLight text-xs font-semibold transition">
+                        <svg class="w-4 h-4 text-terracotta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        <span>Calendario</span>
+                    </button>
+                </div>
+
+                <!-- Calendario mensual desplegable -->
+                <div id="calendar-dropdown" class="hidden pt-2 border-t border-bronzeLight space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <button onclick="shiftCalendarMonth(-1)" class="p-1.5 rounded-lg bg-parchment hover:bg-travertine border border-bronzeLight text-ink transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                        </button>
+                        <div class="text-center">
+                            <span id="calendar-month-label" class="font-serif text-sm font-bold text-ink capitalize"></span>
+                        </div>
+                        <button onclick="shiftCalendarMonth(1)" class="p-1.5 rounded-lg bg-parchment hover:bg-travertine border border-bronzeLight text-ink transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold uppercase text-inkMuted">
+                        <div>L</div><div>M</div><div>X</div><div>J</div><div>V</div><div>S</div><div>D</div>
+                    </div>
+                    <div id="calendar-days-grid" class="grid grid-cols-7 gap-1"></div>
+
+                    <div class="flex items-center justify-between pt-1 text-[10px] text-inkMuted">
+                        <div class="flex items-center gap-2">
+                            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-terracotta"></span> Con sesión</span>
+                            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full border border-bronze"></span> Hoy</span>
+                        </div>
+                        <button onclick="goToToday()" class="font-bold text-terracotta hover:underline">Ir a hoy</button>
+                    </div>
+                </div>
+
+                <!-- Título de la sesión de ese día -->
+                <div id="active-session-title-bar" class="text-xs text-inkMuted border-t border-bronzeLight/60 pt-2 flex items-center justify-between gap-2">
+                    <span id="active-session-title" class="font-semibold text-terracotta truncate"></span>
+                </div>
+            </div>
+
+            <!-- Toggle: Modo Fresco vs Post-Guardia -->
+            <div class="bg-marble border border-bronze rounded-xl p-3.5 shadow-sm">
+                <div class="flex items-center justify-between mb-2.5">
+                    <span class="font-serif text-sm font-bold tracking-wide text-ink">Estado del día</span>
+                    <span id="readiness-badge" class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-olive/10 text-olive border border-olive/30">Alta energía</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="btn-mode-fresh" onclick="setReadinessMode('fresh')" class="py-2.5 px-3 rounded-lg text-xs font-bold border transition bg-olive text-marble border-olive">
+                        Modo Fresco
+                    </button>
+                    <button id="btn-mode-tired" onclick="setReadinessMode('tired')" class="py-2.5 px-3 rounded-lg text-xs font-bold border transition bg-parchment text-inkMuted border-bronzeLight hover:border-bronze">
+                        Post-Guardia
+                    </button>
+                </div>
+                <p id="readiness-note" class="text-xs text-inkMuted mt-2.5 leading-relaxed">
+                    Prescripción completa serie por serie. Mantén velocidad limpia en potencia y RIR 1–2 en fuerza base.
+                </p>
+            </div>
+
+            <!-- Progreso de series -->
+            <div class="px-0.5">
+                <div class="flex items-center justify-between text-xs mb-1.5">
+                    <span class="text-inkMuted uppercase tracking-wider text-[10px] font-semibold">Progreso de la sesión</span>
+                    <span id="progress-text" class="font-bold text-terracotta">0 / 0 series</span>
+                </div>
+                <div class="w-full h-2 bg-travertine rounded-full overflow-hidden border border-bronzeLight">
+                    <div id="progress-bar" class="h-full bg-terracotta transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Lista de Ejercicios -->
+            <div id="exercises-container" class="space-y-4 pt-1"></div>
+
+            <!-- Notas generales de la sesión -->
+            <div id="session-note-wrapper" class="bg-marble border border-bronze rounded-xl p-3.5 shadow-sm">
+                <label for="session-general-note" class="block text-[10px] uppercase tracking-[0.18em] text-inkMuted font-semibold mb-1.5">Notas generales de la sesión</label>
+                <textarea id="session-general-note" rows="2" onchange="updateSessionNote(this.value)" placeholder="Sensaciones globales, molestias, calidad del sueño o ajustes..." class="w-full bg-parchment border border-bronzeLight rounded-lg px-3 py-2 text-xs text-ink placeholder:text-inkMuted/70 focus:outline-none focus:border-terracotta resize-none"></textarea>
+            </div>
+
+            <!-- Botón Añadir Ejercicio -->
+            <button onclick="openAddExerciseModal()" class="w-full py-3 rounded-xl border border-dashed border-bronze hover:border-terracotta text-inkMuted hover:text-terracotta text-xs font-semibold tracking-wide uppercase transition flex items-center justify-center gap-1.5 bg-marble/60">
+                <span>+ Añadir ejercicio a este día</span>
+            </button>
+
+            <!-- Botón Finalizar y Guardar -->
+            <div class="pt-1 pb-4">
+                <button onclick="finishAndSaveSession()" class="w-full bg-terracotta hover:bg-terracottaDark active:scale-[0.99] text-marble font-serif tracking-[0.1em] uppercase font-bold py-3.5 rounded-xl text-sm shadow-sm border border-terracottaDark transition">
+                    Guardar Sesión en Historial
+                </button>
+            </div>
+        </main>
+
+        <!-- ==================== PESTAÑA 2: HISTORIAL ==================== -->
+        <section id="tab-history" class="hidden space-y-4">
+            <div class="bg-marble border border-bronze rounded-xl p-3.5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="font-serif text-lg font-bold text-ink tracking-wide">Crónica de Sesiones</h2>
+                        <p class="text-[11px] text-inkMuted">Copia de seguridad local en JSON.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="exportBackupJSON()" class="px-3 py-1.5 rounded-lg bg-travertine hover:bg-bronzeLight text-ink border border-bronzeLight text-xs font-semibold transition">
+                            Exportar JSON
+                        </button>
+                        <label class="px-3 py-1.5 rounded-lg bg-travertine hover:bg-bronzeLight text-ink border border-bronzeLight text-xs font-semibold transition cursor-pointer">
+                            Importar JSON
+                            <input type="file" accept=".json,application/json" onchange="importBackupJSON(event)" class="hidden">
+                        </label>
+                        <button onclick="clearHistoryConfirm()" class="px-2.5 py-1.5 rounded-lg text-xs text-terracotta hover:bg-terracotta/10 font-medium transition">
+                            Limpiar
+                        </button>
+                    </div>
+                </div>
+                <div class="bg-parchment border border-bronzeLight rounded-lg px-3 py-1.5 flex items-center justify-between text-[11px]">
+                    <span class="text-inkMuted">Última copia de seguridad:</span>
+                    <span id="last-backup-date" class="font-semibold text-ink">Nunca realizada</span>
+                </div>
+            </div>
+            <div id="history-container" class="space-y-3"></div>
+        </section>
+
+        <!-- ==================== PESTAÑA 3: GLOSARIO ==================== -->
+        <section id="tab-glossary" class="hidden space-y-3.5">
+            <div class="bg-marble border border-bronze rounded-xl p-4">
+                <h2 class="font-serif text-lg font-bold text-ink mb-0.5 tracking-wide">Diccionario Técnico</h2>
+                <p class="text-xs text-inkMuted">Nomenclatura exacta para tus sesiones y progresiones.</p>
+            </div>
+
+            <div class="space-y-2.5">
+                <div class="bg-marble border border-bronze rounded-xl p-4">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <h3 class="font-serif text-sm font-bold text-terracotta">Muscle clean desde bloques</h3>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-travertine text-inkMuted border border-bronzeLight font-semibold">Bloques</span>
+                    </div>
+                    <p class="text-xs text-ink leading-relaxed">Tirón continuo desde bloques hasta los hombros sin re-hundirse (sin flexión rápida de rodillas para meterse debajo). Foco en tracción de espalda alta, trapecio y brazos.</p>
+                </div>
+
+                <div class="bg-marble border border-bronze rounded-xl p-4">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <h3 class="font-serif text-sm font-bold text-terracotta">Muscle clean desde bloques into strict press</h3>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-travertine text-inkMuted border border-bronzeLight font-semibold">Continuo</span>
+                    </div>
+                    <p class="text-xs text-ink leading-relaxed">Tirón continuo hasta bloqueo arriba <strong>sin pausa en hombros/clavículas</strong>. Tensión sostenida en transición, hombro anterior y tríceps; cuida muñecas y evita hiperextender la lumbar.</p>
+                </div>
+
+                <div class="bg-marble border border-bronze rounded-xl p-4">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <h3 class="font-serif text-sm font-bold text-terracotta">Muscle clean desde bloques + jerk</h3>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-travertine text-inkMuted border border-bronzeLight font-semibold">Potencia</span>
+                    </div>
+                    <p class="text-xs text-ink leading-relaxed">Tirón continuo desde bloques hasta hombros seguido de impulso explosivo de piernas (<em>dip &amp; drive</em>) para proyectar y bloquear la barra por encima de la cabeza.</p>
+                </div>
+
+                <div class="bg-marble border border-bronze rounded-xl p-4">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <h3 class="font-serif text-sm font-bold text-ink">Power clean</h3>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-travertine text-inkMuted border border-bronzeLight font-semibold">Desde suelo</span>
+                    </div>
+                    <p class="text-xs text-ink leading-relaxed">Arranque desde el suelo con extensión de cadera y recepción rápida por encima de la paralela. Permite transferir velocidad y fuerza desde la posición baja.</p>
+                </div>
+
+                <div class="bg-marble border border-bronze rounded-xl p-4">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <h3 class="font-serif text-sm font-bold text-ink">Power clean into strict press</h3>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-travertine text-inkMuted border border-bronzeLight font-semibold">Encadenado</span>
+                    </div>
+                    <p class="text-xs text-ink leading-relaxed">Arranque desde el suelo encadenado directamente con press estricto sin pausa en hombros. El techo lo marca el press, no el clean.</p>
+                </div>
+
+                <div class="bg-marble border border-bronze rounded-xl p-4">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <h3 class="font-serif text-sm font-bold text-ink">Snatch / Squat snatch</h3>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-travertine text-inkMuted border border-bronzeLight font-semibold">Técnica</span>
+                    </div>
+                    <p class="text-xs text-ink leading-relaxed">Arrancada completa desde el suelo recibiendo directamente en sentadilla profunda. Máxima exigencia de movilidad y frescura; siempre al inicio en dosis corta (referencia actual: 25–35 kg).</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== PESTAÑA 4: + NUEVA / JSON (UNIFICADA) ==================== -->
+        <section id="tab-new" class="hidden space-y-4">
+            <div class="bg-marble border border-bronze rounded-xl p-4 space-y-4 shadow-sm">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <h2 class="font-serif text-lg font-bold text-ink tracking-wide">Añadir Día de Entreno</h2>
+                        <p class="text-xs text-inkMuted mt-0.5 leading-relaxed">
+                            La fecha se rellena con el día de hoy. Si pegas un bloque JSON, se fusionará automáticamente en su fecha (o en la elegida) sin borrar tu historial. Si lo dejas vacío, se creará un día en blanco.
+                        </p>
+                    </div>
+                    <span class="shrink-0 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-olive/10 text-olive border border-olive/30">Fusión</span>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label for="new-session-date" class="block text-[10px] uppercase tracking-[0.18em] text-inkMuted font-semibold mb-1.5">Fecha de la sesión</label>
+                        <input id="new-session-date" type="date" class="w-full bg-parchment border border-bronzeLight rounded-lg px-3 py-2.5 text-sm font-semibold text-ink focus:outline-none focus:border-terracotta">
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="paste-json-input" class="block text-[10px] uppercase tracking-[0.18em] text-inkMuted font-semibold">JSON de la rutina (opcional)</label>
+                            <button onclick="copyJSONTemplate()" class="text-[10px] font-bold text-terracotta hover:underline">
+                                Copiar plantilla JSON
+                            </button>
+                        </div>
+                        <textarea id="paste-json-input" rows="7" placeholder='[{"date": "2026-12-31", "title": "2026-12-31", "sessionNote": "...", "exercises": [...]}]' class="w-full bg-parchment border border-bronzeLight rounded-lg px-3 py-2.5 text-[11px] font-mono text-ink placeholder:text-inkMuted/60 focus:outline-none focus:border-terracotta"></textarea>
+                    </div>
+
+                    <button onclick="saveOrMergeSession()" class="w-full bg-terracotta hover:bg-terracottaDark text-marble font-serif tracking-[0.08em] uppercase font-bold py-3.5 rounded-xl text-xs shadow-sm transition">
+                        Guardar / Añadir Día
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- ==================== CRONÓMETRO FLOTANTE ==================== -->
+    <div class="fixed bottom-0 left-0 right-0 z-40 px-3 pb-3 pt-2 bg-gradient-to-t from-parchment via-parchment/95 to-transparent">
+        <div class="max-w-xl mx-auto bg-marble border border-bronze rounded-xl px-3 py-2.5 shadow-md flex items-center justify-between gap-2">
+            <button onclick="toggleTimerPause()" class="flex items-center gap-2 text-left active:scale-95 transition">
+                <span id="timer-dot" class="w-2.5 h-2.5 rounded-full bg-bronzeLight"></span>
+                <span id="timer-display" class="font-mono text-lg font-bold text-ink tracking-wider">00:00</span>
+            </button>
+            <div class="flex items-center gap-1">
+                <button onclick="startTimer(60)" class="px-2.5 py-1.5 rounded-lg bg-travertine hover:bg-bronzeLight text-[11px] font-bold text-ink transition">60s</button>
+                <button onclick="startTimer(90)" class="px-2.5 py-1.5 rounded-lg bg-travertine hover:bg-bronzeLight text-[11px] font-bold text-ink transition">90s</button>
+                <button onclick="startTimer(120)" class="px-2.5 py-1.5 rounded-lg bg-travertine hover:bg-bronzeLight text-[11px] font-bold text-ink transition">120s</button>
+                <button onclick="startTimer(180)" class="px-2.5 py-1.5 rounded-lg bg-terracotta/15 hover:bg-terracotta/25 text-[11px] font-bold text-terracotta border border-terracotta/30 transition">180s</button>
+                <button onclick="resetTimer()" title="Reiniciar" class="p-1.5 rounded-lg text-inkMuted hover:text-terracotta transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: AÑADIR EJERCICIO ==================== -->
+    <div id="modal-add-exercise" class="hidden fixed inset-0 z-50 bg-ink/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-4">
+        <div class="bg-marble border border-bronze rounded-2xl w-full max-w-md p-5 space-y-4 shadow-xl">
+            <div class="flex items-center justify-between border-b border-bronzeLight pb-2">
+                <h3 class="font-serif text-base font-bold text-ink">Añadir ejercicio</h3>
+                <button onclick="closeModal('modal-add-exercise')" class="text-inkMuted hover:text-ink px-1">✕</button>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-[10px] uppercase tracking-wider font-semibold text-inkMuted mb-1">Bloque</label>
+                    <input id="new-ex-block" type="text" placeholder="Ej. Bloque 3 · Torso" class="w-full bg-parchment border border-bronzeLight rounded-lg px-3 py-2 text-sm text-ink focus:outline-none focus:border-terracotta">
+                </div>
+                <div>
+                    <label class="block text-[10px] uppercase tracking-wider font-semibold text-inkMuted mb-1">Nombre del ejercicio</label>
+                    <input id="new-ex-name" type="text" placeholder="Ej. Fondos en paralelas" class="w-full bg-parchment border border-bronzeLight rounded-lg px-3 py-2 text-sm text-ink focus:outline-none focus:border-terracotta">
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-wider font-semibold text-inkMuted mb-1">Series</label>
+                        <input id="new-ex-sets" type="number" min="1" max="10" value="3" class="w-full bg-parchment border border-bronzeLight rounded-lg px-3 py-2 text-sm text-ink focus:outline-none focus:border-terracotta">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-wider font-semibold text-inkMuted mb-1">Reps obj.</label>
+                        <input id="new-ex-reps" type="text" placeholder="8-10" class="w-full bg-parchment border border-bronzeLight rounded-lg px-3 py-2 text-sm text-ink focus:outline-none focus:border-terracotta">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-wider font-semibold text-inkMuted mb-1">Kg obj.</label>
+                        <input id="new-ex-kg" type="text" placeholder="60" class="w-full bg-parchment border border-bronzeLight rounded-lg px-3 py-2 text-sm text-ink focus:outline-none focus:border-terracotta">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[10px] uppercase tracking-wider font-semibold text-inkMuted mb-1">Señal / RIR</label>
+                    <input id="new-ex-cue" type="text" placeholder="Ej. RIR 1-2" class="w-full bg-parchment border border-bronzeLight rounded-lg px-3 py-2 text-sm text-ink focus:outline-none focus:border-terracotta">
+                </div>
+            </div>
+            <div class="flex gap-2 pt-1">
+                <button onclick="closeModal('modal-add-exercise')" class="flex-1 py-2.5 rounded-lg bg-travertine text-ink text-xs font-semibold border border-bronzeLight">Cancelar</button>
+                <button onclick="confirmAddExercise()" class="flex-1 py-2.5 rounded-lg bg-terracotta text-marble text-xs font-bold">Añadir</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-ink text-marble px-4 py-2 rounded-xl text-xs font-medium shadow-lg border border-bronze text-center max-w-[90vw]">
+        <span id="toast-msg">Guardado</span>
+    </div>
+
+    <script>
+        const STORAGE_KEY_SESSIONS = 'palaestra_sessions_v2';
+        const STORAGE_KEY_HISTORY = 'palaestra_history_v2';
+        const STORAGE_KEY_LAST_BACKUP = 'palaestra_last_backup_v2';
+
+        function getTodayISO() {
+            const d = new Date();
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function formatISODateLong(iso) {
+            if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '';
+            const [y, m, d] = iso.split('-').map(Number);
+            const dateObj = new Date(y, m - 1, d);
+            return dateObj.toLocaleDateString('es-ES', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+        }
+
+        function getNextWeekdayISO(targetWeekday) {
+            // 0 = domingo, 2 = martes, 4 = jueves
+            const d = new Date();
+            const diff = (targetWeekday - d.getDay() + 7) % 7;
+            d.setDate(d.getDate() + diff);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        const DEFAULT_SESSIONS = [
+            {
+                id: 'martes-sin-cajon',
+                date: getNextWeekdayISO(2),
+                title: getNextWeekdayISO(2),
+                sessionNote: 'Jerarquía: técnica limpia en snatch, tope de jerk controlado, potencia en clean y base en hexagonal.',
+                exercises: [
+                    {
+                        id: 'mar-1',
+                        block: 'Entrada · Técnica',
+                        name: 'Squat Snatch desde el suelo',
+                        targetSummary: '5 series × 1–2 reps · 25 a 35 kg',
+                        tiredSummary: 'Post-Guardia: 3 series × 1–2 · 25–30 kg (o muscle snatch ligero)',
+                        notes: '',
+                        prescriptions: [
+                            { targetKg: '25 kg', copyKg: '25', targetReps: '2', cue: 'Recepción firme · Técnica', tiredKg: '25 kg', tiredCopyKg: '25', tiredReps: '2', tiredCue: 'Activación limpia' },
+                            { targetKg: '30 kg', copyKg: '30', targetReps: '2', cue: 'Velocidad · Fondo estable', tiredKg: '25–30 kg', tiredCopyKg: '25', tiredReps: '1–2', tiredCue: 'Sin forzar fondo' },
+                            { targetKg: '30 kg', copyKg: '30', targetReps: '1–2', cue: 'Bloqueo sólido arriba', tiredKg: '30 kg', tiredCopyKg: '30', tiredReps: '1', tiredCue: 'Corte si hay fatiga' },
+                            { targetKg: '32.5 kg', copyKg: '32.5', targetReps: '1–2', cue: 'Control de muñeca', tiredSkip: true },
+                            { targetKg: '30–35 kg', copyKg: '32.5', targetReps: '1–2', cue: 'Cierre si clavas recepción', tiredSkip: true }
+                        ],
+                        logs: Array.from({ length: 5 }, () => ({ done: false, weight: '', reps: '' }))
+                    },
+                    {
+                        id: 'mar-2',
+                        block: 'Bloque 1 · Potencia (techo jerk)',
+                        name: 'Power Clean + Jerk',
+                        targetSummary: '4 series × 1+1 · 70 → 85 kg (corte si falla jerk)',
+                        tiredSummary: 'Post-Guardia: 3 series × 1+1 · 65 → 77.5 kg (corte estricto)',
+                        notes: '',
+                        prescriptions: [
+                            { targetKg: '70 kg', copyKg: '70', targetReps: '1+1', cue: 'Dip & drive seco', tiredKg: '65 kg', tiredCopyKg: '65', tiredReps: '1+1', tiredCue: 'Velocidad sin fatiga' },
+                            { targetKg: '77.5 kg', copyKg: '77.5', targetReps: '1+1', cue: 'Frenar tronco en recepción', tiredKg: '72.5 kg', tiredCopyKg: '72.5', tiredReps: '1+1', tiredCue: 'Bloqueo firme' },
+                            { targetKg: '82.5 kg', copyKg: '82.5', targetReps: '1+1', cue: 'Vigilar adelanto de torso', tiredKg: '77.5 kg', tiredCopyKg: '77.5', tiredReps: '1', tiredCue: 'Tope jerk post-guardia' },
+                            { targetKg: '85 kg', copyKg: '85', targetReps: '1+1', cue: 'Cap jerk: cortar si duda', tiredSkip: true }
+                        ],
+                        logs: Array.from({ length: 4 }, () => ({ done: false, weight: '', reps: '' }))
+                    },
+                    {
+                        id: 'mar-3',
+                        block: 'Bloque 1B · Potencia sin bloqueo',
+                        name: 'Power Clean (sin jerk)',
+                        targetSummary: '2 series × 2 reps · 85 → 90 kg',
+                        tiredSummary: 'Post-Guardia: 1–2 series × 2 · 80–85 kg',
+                        notes: '',
+                        prescriptions: [
+                            { targetKg: '85 kg', copyKg: '85', targetReps: '2', cue: 'Tirón explosivo · RIR 1–2', tiredKg: '80 kg', tiredCopyKg: '80', tiredReps: '2', tiredCue: 'Recepción limpia' },
+                            { targetKg: '90 kg', copyKg: '90', targetReps: '2', cue: 'Referencia suelo · Sin jerk', tiredKg: '85 kg', tiredCopyKg: '85', tiredReps: '1–2', tiredCue: 'Corte si cae bar speed' }
+                        ],
+                        logs: Array.from({ length: 2 }, () => ({ done: false, weight: '', reps: '' }))
+                    },
+                    {
+                        id: 'mar-4',
+                        block: 'Bloque 2 · Fuerza base',
+                        name: 'Peso Muerto Hexagonal',
+                        targetSummary: '4 series × 4 reps · Top 145–150 + Back-off',
+                        tiredSummary: 'Post-Guardia: 3 series × 3–4 · Top 135–140 + Back-off',
+                        notes: '',
+                        prescriptions: [
+                            { targetKg: '120 kg', copyKg: '120', targetReps: '4', cue: 'Aproximación · RIR 4', tiredKg: '115 kg', tiredCopyKg: '115', tiredReps: '4', tiredCue: 'Aproximación controlada' },
+                            { targetKg: '140 kg', copyKg: '140', targetReps: '4', cue: 'Base conocida · RIR 2–3', tiredKg: '130 kg', tiredCopyKg: '130', tiredReps: '4', tiredCue: 'RIR 2–3' },
+                            { targetKg: '145–150 kg', copyKg: '147.5', targetReps: '4', cue: 'Top set · RIR 1–2', tiredKg: '135–140 kg', tiredCopyKg: '137.5', tiredReps: '3', tiredCue: 'Top conservador · RIR 2' },
+                            { targetKg: '125–130 kg', copyKg: '127.5', targetReps: '4', cue: 'Back-off · Velocidad', tiredSkip: true }
+                        ],
+                        logs: Array.from({ length: 4 }, () => ({ done: false, weight: '', reps: '' }))
+                    },
+                    {
+                        id: 'mar-5',
+                        block: 'Bloque 3 · Torso / Empuje',
+                        name: 'Power Clean into Strict Press',
+                        targetSummary: '3 series × 2–3 reps · 55 → 65 kg',
+                        tiredSummary: 'Post-Guardia: 2–3 series × 2 · 50–57.5 kg',
+                        notes: '',
+                        prescriptions: [
+                            { targetKg: '55 kg', copyKg: '55', targetReps: '3', cue: 'Sin pausa · Lumbar neutra', tiredKg: '50 kg', tiredCopyKg: '50', tiredReps: '2–3', tiredCue: 'Control hombro/muñeca' },
+                            { targetKg: '60 kg', copyKg: '60', targetReps: '2–3', cue: 'RIR 1–2', tiredKg: '55 kg', tiredCopyKg: '55', tiredReps: '2', tiredCue: 'RIR 2' },
+                            { targetKg: '60–65 kg', copyKg: '62.5', targetReps: '2', cue: 'Techo press · Sin hiperextensión', tiredKg: '57.5 kg', tiredCopyKg: '57.5', tiredReps: '2', tiredCue: 'Opcional si vas bien' }
+                        ],
+                        logs: Array.from({ length: 3 }, () => ({ done: false, weight: '', reps: '' }))
+                    }
+                ]
+            },
+            {
+                id: 'jueves-fuerza-torso-bloques',
+                date: getNextWeekdayISO(4),
+                title: getNextWeekdayISO(4),
+                sessionNote: 'Ajustable si ese día no dispones de bloques.',
+                exercises: [
+                    {
+                        id: 'jue-1',
+                        block: 'Bloque 1 · Bloques / Tirón',
+                        name: 'Muscle Clean desde bloques',
+                        targetSummary: '4 series × 3–4 reps · 60 → 75 kg',
+                        tiredSummary: 'Post-Guardia: 3 series × 3 · 55 → 65 kg',
+                        notes: '',
+                        prescriptions: [
+                            { targetKg: '60 kg', copyKg: '60', targetReps: '4', cue: 'Sin re-hundirse · Trapecio', tiredKg: '55 kg', tiredCopyKg: '55', tiredReps: '3', tiredCue: 'Tirón limpio' },
+                            { targetKg: '67.5 kg', copyKg: '67.5', targetReps: '3–4', cue: 'Extensión continua', tiredKg: '60 kg', tiredCopyKg: '60', tiredReps: '3', tiredCue: 'Control de muñeca' },
+                            { targetKg: '72.5 kg', copyKg: '72.5', targetReps: '3', cue: 'RIR 1–2', tiredKg: '65 kg', tiredCopyKg: '65', tiredReps: '3', tiredCue: 'Corte si cae técnica' },
+                            { targetKg: '75 kg', copyKg: '75', targetReps: '3', cue: 'Top técnico', tiredSkip: true }
+                        ],
+                        logs: Array.from({ length: 4 }, () => ({ done: false, weight: '', reps: '' }))
+                    },
+                    {
+                        id: 'jue-2',
+                        block: 'Bloque 2 · Pierna / Fuerza',
+                        name: 'Sentadilla frontal o Sentadilla al cajón',
+                        targetSummary: '4 series × 5 reps · 95 → 115 kg',
+                        tiredSummary: 'Post-Guardia: 3 series × 4–5 · 90 → 105 kg',
+                        notes: '',
+                        prescriptions: [
+                            { targetKg: '95 kg', copyKg: '95', targetReps: '5', cue: 'Codos altos · RIR 3', tiredKg: '90 kg', tiredCopyKg: '90', tiredReps: '5', tiredCue: 'Aproximación' },
+                            { targetKg: '105 kg', copyKg: '105', targetReps: '5', cue: 'RIR 2', tiredKg: '100 kg', tiredCopyKg: '100', tiredReps: '4', tiredCue: 'RIR 2' },
+                            { targetKg: '115 kg', copyKg: '115', targetReps: '5', cue: 'Top · RIR 1–2', tiredKg: '105 kg', tiredCopyKg: '105', tiredReps: '4', tiredCue: 'Top conservador' },
+                            { targetKg: '102.5 kg', copyKg: '102.5', targetReps: '5', cue: 'Back-off velocidad', tiredSkip: true }
+                        ],
+                        logs: Array.from({ length: 4 }, () => ({ done: false, weight: '', reps: '' }))
+                    }
+                ]
+            }
+        ];
+
+        const JSON_TEMPLATE = [
+            {
+                date: getTodayISO(),
+                title: getTodayISO(),
+                sessionNote: 'Sesión programada.',
+                exercises: [
+                    {
+                        block: 'Bloque 1 · Técnica',
+                        name: 'Power Clean',
+                        targetSummary: '3 series × 2 reps · 75 → 85 kg',
+                        tiredSummary: 'Post-Guardia: 2 series × 2 · 70–75 kg',
+                        notes: '',
+                        prescriptions: [
+                            { targetKg: '75 kg', copyKg: '75', targetReps: '2', cue: 'Velocidad', tiredKg: '70 kg', tiredCopyKg: '70', tiredReps: '2', tiredCue: 'Fluidez' },
+                            { targetKg: '80 kg', copyKg: '80', targetReps: '2', cue: 'RIR 2', tiredKg: '75 kg', tiredCopyKg: '75', tiredReps: '2', tiredCue: 'RIR 2' },
+                            { targetKg: '85 kg', copyKg: '85', targetReps: '2', cue: 'Top técnico', tiredSkip: true }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        let sessions = [];
+        let history = [];
+        let selectedDate = getTodayISO();
+        let calendarViewDate = new Date();
+        let readinessMode = 'fresh';
+        let timerInterval = null;
+        let timerSecondsLeft = 0;
+        let timerPaused = false;
+
+        function init() {
+            const savedSessions = localStorage.getItem(STORAGE_KEY_SESSIONS);
+            sessions = savedSessions ? JSON.parse(savedSessions) : JSON.parse(JSON.stringify(DEFAULT_SESSIONS));
+
+            // Asegurar compatibilidad con sesiones antiguas que no tenían "date"
+            sessions.forEach((s, idx) => {
+                if (!s.date) {
+                    if (/^\d{4}-\d{2}-\d{2}/.test(s.title || '')) {
+                        s.date = s.title.slice(0, 10);
+                    } else if (/martes/i.test(s.title || '')) {
+                        s.date = getNextWeekdayISO(2);
+                    } else if (/jueves/i.test(s.title || '')) {
+                        s.date = getNextWeekdayISO(4);
+                    } else {
+                        const d = new Date();
+                        d.setDate(d.getDate() + idx);
+                        s.date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                    }
+                }
+            });
+
+            const savedHistory = localStorage.getItem(STORAGE_KEY_HISTORY);
+            history = savedHistory ? JSON.parse(savedHistory) : [];
+
+            const today = getTodayISO();
+            const hasToday = sessions.some(s => s.date === today);
+            selectedDate = hasToday ? today : (sessions[0]?.date || today);
+
+            const [y, m] = selectedDate.split('-').map(Number);
+            calendarViewDate = new Date(y, m - 1, 1);
+
+            const dateInput = document.getElementById('new-session-date');
+            if (dateInput) dateInput.value = today;
+
+            renderCalendar();
+            renderActiveSession();
+            renderHistory();
+            updateLastBackupLabel();
+        }
+
+        function saveSessions() {
+            localStorage.setItem(STORAGE_KEY_SESSIONS, JSON.stringify(sessions));
+        }
+
+        function saveHistory() {
+            localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(history));
+        }
+
+        function updateLastBackupLabel() {
+            const el = document.getElementById('last-backup-date');
+            if (!el) return;
+            el.textContent = localStorage.getItem(STORAGE_KEY_LAST_BACKUP) || 'Nunca realizada';
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
+        }
+
+        function switchTab(tab) {
+            ['today', 'history', 'glossary', 'new'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (t === tab) {
+                    btn.classList.add('tab-active');
+                    btn.classList.remove('text-inkMuted', 'text-terracotta');
+                } else {
+                    btn.classList.remove('tab-active');
+                    btn.classList.add(t === 'new' ? 'text-terracotta' : 'text-inkMuted');
+                }
+            });
+            if (tab === 'history') {
+                renderHistory();
+                updateLastBackupLabel();
+            }
+            if (tab === 'new') {
+                const dateInput = document.getElementById('new-session-date');
+                if (dateInput && !dateInput.value) dateInput.value = getTodayISO();
+            }
+        }
+
+        // ==================== CALENDARIO DESPLEGABLE ====================
+        function toggleCalendar() {
+            document.getElementById('calendar-dropdown').classList.toggle('hidden');
+            renderCalendar();
+        }
+
+        function shiftCalendarMonth(delta) {
+            calendarViewDate.setMonth(calendarViewDate.getMonth() + delta);
+            renderCalendar();
+        }
+
+        function goToToday() {
+            selectedDate = getTodayISO();
+            const [y, m] = selectedDate.split('-').map(Number);
+            calendarViewDate = new Date(y, m - 1, 1);
+            renderCalendar();
+            renderActiveSession();
+            document.getElementById('calendar-dropdown').classList.add('hidden');
+        }
+
+        function selectDate(iso) {
+            selectedDate = iso;
+            renderCalendar();
+            renderActiveSession();
+            document.getElementById('calendar-dropdown').classList.add('hidden');
+        }
+
+        function renderCalendar() {
+            const year = calendarViewDate.getFullYear();
+            const month = calendarViewDate.getMonth();
+            const monthLabel = calendarViewDate.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+            document.getElementById('calendar-month-label').textContent = monthLabel;
+
+            const firstDay = new Date(year, month, 1);
+            // Convertir domingo=0..sábado=6 a lunes=0..domingo=6
+            const startWeekday = (firstDay.getDay() + 6) % 7;
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            const sessionDates = new Set(sessions.map(s => s.date));
+            const todayISO = getTodayISO();
+
+            const cells = [];
+            for (let i = 0; i < startWeekday; i++) {
+                cells.push(`<div></div>`);
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const hasSession = sessionDates.has(iso);
+                const isSelected = iso === selectedDate;
+                const isToday = iso === todayISO;
+
+                let cls = 'h-9 rounded-lg text-xs font-semibold flex flex-col items-center justify-center relative transition border ';
+                if (isSelected) {
+                    cls += 'bg-terracotta text-marble border-terracotta shadow-sm';
+                } else if (hasSession) {
+                    cls += 'bg-terracotta/10 text-terracotta border-terracotta/30 hover:bg-terracotta/20';
+                } else if (isToday) {
+                    cls += 'bg-parchment text-ink border-bronze hover:bg-travertine';
+                } else {
+                    cls += 'bg-parchment/50 text-inkMuted border-transparent hover:bg-travertine hover:text-ink';
+                }
+
+                const dot = hasSession
+                    ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-marble' : 'bg-terracotta'} mt-0.5"></span>`
+                    : `<span class="w-1.5 h-1.5 mt-0.5"></span>`;
+
+                cells.push(`
+                    <button onclick="selectDate('${iso}')" class="${cls}">
+                        <span class="leading-none">${day}</span>
+                        ${dot}
+                    </button>
+                `);
+            }
+
+            document.getElementById('calendar-days-grid').innerHTML = cells.join('');
+        }
+
+        function getActiveSession() {
+            return sessions.find(s => s.date === selectedDate) || null;
+        }
+
+        function setReadinessMode(mode) {
+            readinessMode = mode;
+            const btnFresh = document.getElementById('btn-mode-fresh');
+            const btnTired = document.getElementById('btn-mode-tired');
+            const badge = document.getElementById('readiness-badge');
+            const note = document.getElementById('readiness-note');
+
+            if (mode === 'fresh') {
+                btnFresh.className = 'py-2.5 px-3 rounded-lg text-xs font-bold border transition bg-olive text-marble border-olive';
+                btnTired.className = 'py-2.5 px-3 rounded-lg text-xs font-bold border transition bg-parchment text-inkMuted border-bronzeLight hover:border-bronze';
+                badge.className = 'text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-olive/10 text-olive border border-olive/30';
+                badge.textContent = 'Alta energía';
+                note.textContent = 'Prescripción completa serie por serie. Mantén velocidad limpia en potencia y RIR 1–2 en fuerza base.';
+            } else {
+                btnTired.className = 'py-2.5 px-3 rounded-lg text-xs font-bold border transition bg-terracotta text-marble border-terracotta';
+                btnFresh.className = 'py-2.5 px-3 rounded-lg text-xs font-bold border transition bg-parchment text-inkMuted border-bronzeLight hover:border-bronze';
+                badge.className = 'text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-terracotta/10 text-terracotta border border-terracotta/30';
+                badge.textContent = 'Post-Guardia';
+                note.textContent = 'Series, cargas y topes de jerk ajustados dinámicamente en cada fila. Las filas marcadas como "Omitida" se recortan por fatiga.';
+            }
+            renderActiveSession();
+        }
+
+        function getActivePrescription(rx) {
+            if (readinessMode === 'tired') {
+                if (rx.tiredSkip) {
+                    return { skipped: true, kg: rx.targetKg, copyKg: rx.copyKg || '', reps: rx.targetReps, cue: 'Recorte post-guardia', modified: true };
+                }
+                const modified = Boolean(rx.tiredKg && rx.tiredKg !== rx.targetKg) || Boolean(rx.tiredReps && rx.tiredReps !== rx.targetReps);
+                return {
+                    skipped: false,
+                    kg: rx.tiredKg || rx.targetKg,
+                    copyKg: rx.tiredCopyKg !== undefined ? rx.tiredCopyKg : (rx.copyKg || ''),
+                    reps: rx.tiredReps || rx.targetReps,
+                    cue: rx.tiredCue || rx.cue,
+                    modified
+                };
+            }
+            return {
+                skipped: false,
+                kg: rx.targetKg,
+                copyKg: rx.copyKg || '',
+                reps: rx.targetReps,
+                cue: rx.cue,
+                modified: false
+            };
+        }
+
+        function renderActiveSession() {
+            document.getElementById('selected-date-label').textContent = formatISODateLong(selectedDate);
+            const session = getActiveSession();
+            const titleEl = document.getElementById('active-session-title');
+            const titleBar = document.getElementById('active-session-title-bar');
+            const noteWrapper = document.getElementById('session-note-wrapper');
+            const container = document.getElementById('exercises-container');
+
+            if (!session) {
+                titleBar.classList.add('hidden');
+                noteWrapper.classList.add('hidden');
+                container.innerHTML = `
+                    <div class="bg-marble border border-bronze rounded-xl p-6 text-center space-y-3">
+                        <p class="text-sm text-inkMuted">No hay ninguna sesión programada para este día.</p>
+                        <button onclick="openNewTabForSelectedDate()" class="px-4 py-2.5 rounded-xl bg-terracotta text-marble text-xs font-serif font-bold uppercase tracking-wider">
+                            + Añadir / Pegar JSON para este día
+                        </button>
+                    </div>
+                `;
+                updateProgressBar(0, 0);
+                return;
+            }
+
+            titleBar.classList.remove('hidden');
+            noteWrapper.classList.remove('hidden');
+            titleEl.textContent = session.title && session.title !== session.date ? session.title : `Sesión del ${selectedDate}`;
+            document.getElementById('session-general-note').value = session.sessionNote || '';
+
+            if (!session.exercises || !session.exercises.length) {
+                container.innerHTML = `<div class="bg-marble border border-bronze rounded-xl p-6 text-center text-sm text-inkMuted">Este día aún no tiene ejercicios. Pulsa en "+ Añadir ejercicio a este día".</div>`;
+                updateProgressBar(0, 0);
+                return;
+            }
+
+            let totalSets = 0;
+            let doneSets = 0;
+
+            container.innerHTML = session.exercises.map(ex => {
+                const summaryText = readinessMode === 'tired' && ex.tiredSummary ? ex.tiredSummary : ex.targetSummary;
+
+                const rowsHtml = (ex.prescriptions || []).map((rx, idx) => {
+                    const p = getActivePrescription(rx);
+                    const log = (ex.logs && ex.logs[idx]) || { done: false, weight: '', reps: '' };
+
+                    if (!p.skipped) {
+                        totalSets += 1;
+                        if (log.done) doneSets += 1;
+                    }
+
+                    const badgeHtml = p.modified
+                        ? `<span class="ml-1.5 text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-terracotta/15 text-terracotta border border-terracotta/30">${p.skipped ? 'Omitida' : 'Ajustada'}</span>`
+                        : '';
+
+                    if (p.skipped) {
+                        return `
+                            <div class="rounded-lg border border-bronzeLight/70 bg-travertine/50 px-3 py-2 opacity-60 flex items-center justify-between gap-2">
+                                <div class="text-xs">
+                                    <span class="font-bold text-inkMuted">Serie ${idx + 1}</span>
+                                    <span class="text-inkMuted ml-2">Prescrito: ${rx.targetKg} × ${rx.targetReps}</span>
+                                </div>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-terracotta">Omitida post-guardia</span>
+                            </div>
+                        `;
+                    }
+
+                    return `
+                        <div class="rounded-lg border ${log.done ? 'border-olive/50 bg-olive/5' : 'border-bronzeLight bg-parchment/70'} p-2.5 space-y-2 transition">
+                            <div class="flex flex-wrap items-center justify-between gap-1.5">
+                                <div class="text-xs flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                                    <span class="font-serif font-bold text-ink">Serie ${idx + 1}</span>
+                                    <span class="font-mono font-bold text-terracotta bg-marble px-2 py-0.5 rounded border border-bronzeLight">${p.kg}</span>
+                                    <span class="font-semibold text-ink">× ${p.reps}</span>
+                                    <span class="text-[11px] text-inkMuted">${p.cue || ''}</span>
+                                    ${badgeHtml}
+                                </div>
+                                <button onclick="copyPrescribedToSet('${ex.id}', ${idx})" class="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded bg-travertine hover:bg-bronzeLight text-ink border border-bronzeLight transition shrink-0">
+                                    Copiar prescrito
+                                </button>
+                            </div>
+                            <div class="grid grid-cols-12 gap-2 items-center">
+                                <div class="col-span-5">
+                                    <input type="text" inputmode="decimal" placeholder="Kg reales" value="${log.weight}"
+                                        onchange="updateLogField('${ex.id}', ${idx}, 'weight', this.value)"
+                                        class="w-full bg-marble border border-bronzeLight rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-ink focus:outline-none focus:border-terracotta">
+                                </div>
+                                <div class="col-span-5">
+                                    <input type="text" placeholder="Reps reales" value="${log.reps}"
+                                        onchange="updateLogField('${ex.id}', ${idx}, 'reps', this.value)"
+                                        class="w-full bg-marble border border-bronzeLight rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-ink focus:outline-none focus:border-terracotta">
+                                </div>
+                                <div class="col-span-2 flex justify-end">
+                                    <label class="cursor-pointer select-none">
+                                        <input type="checkbox" class="sr-only set-checkbox" ${log.done ? 'checked' : ''} onchange="toggleLogDone('${ex.id}', ${idx}, this.checked)">
+                                        <span class="w-8 h-8 rounded-lg border border-bronze bg-marble flex items-center justify-center text-transparent transition font-bold text-sm">✓</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <article class="bg-marble border border-bronze rounded-xl p-4 shadow-sm space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span class="text-[10px] font-bold uppercase tracking-[0.14em] text-terracotta">${ex.block}</span>
+                                <h3 class="font-serif text-base font-bold text-ink leading-snug mt-0.5">${ex.name}</h3>
+                                <p class="text-xs text-inkMuted mt-0.5">${summaryText || ''}</p>
+                            </div>
+                            <button onclick="copyAllPrescribed('${ex.id}')" class="shrink-0 text-[10px] uppercase tracking-wider font-bold bg-travertine hover:bg-bronzeLight text-ink border border-bronzeLight px-2.5 py-1.5 rounded-lg transition">
+                                Copiar todo
+                            </button>
+                        </div>
+
+                        <div class="space-y-2">${rowsHtml}</div>
+
+                        <input type="text" placeholder="Notas del ejercicio (RIR, molestias, técnica)..." value="${ex.notes || ''}"
+                            onchange="updateExerciseNote('${ex.id}', this.value)"
+                            class="w-full bg-parchment border border-bronzeLight rounded-lg px-3 py-2 text-xs text-ink placeholder:text-inkMuted/60 focus:outline-none focus:border-terracotta">
+                    </article>
+                `;
+            }).join('');
+
+            updateProgressBar(doneSets, totalSets);
+        }
+
+        function openNewTabForSelectedDate() {
+            const dateInput = document.getElementById('new-session-date');
+            if (dateInput) dateInput.value = selectedDate;
+            switchTab('new');
+        }
+
+        function ensureSessionForSelectedDate() {
+            let session = getActiveSession();
+            if (!session) {
+                session = {
+                    id: `sess-${selectedDate}`,
+                    date: selectedDate,
+                    title: selectedDate,
+                    sessionNote: '',
+                    exercises: []
+                };
+                sessions.push(session);
+                saveSessions();
+                renderCalendar();
+            }
+            return session;
+        }
+
+        function copyPrescribedToSet(exId, idx) {
+            const session = getActiveSession();
+            if (!session) return;
+            const ex = session.exercises.find(e => e.id === exId);
+            const p = getActivePrescription(ex.prescriptions[idx]);
+            if (p.skipped) return;
+            ex.logs[idx].weight = p.copyKg || p.kg.replace(/[^\d.]/g, '') || p.kg;
+            ex.logs[idx].reps = p.reps;
+            saveSessions();
+            renderActiveSession();
+            showToast(`Serie ${idx + 1} copiada`);
+        }
+
+        function copyAllPrescribed(exId) {
+            const session = getActiveSession();
+            if (!session) return;
+            const ex = session.exercises.find(e => e.id === exId);
+            ex.prescriptions.forEach((rx, idx) => {
+                const p = getActivePrescription(rx);
+                if (!p.skipped) {
+                    ex.logs[idx].weight = p.copyKg || p.kg.replace(/[^\d.]/g, '') || p.kg;
+                    ex.logs[idx].reps = p.reps;
+                }
+            });
+            saveSessions();
+            renderActiveSession();
+            showToast('Prescripción copiada a todas las series');
+        }
+
+        function toggleLogDone(exId, idx, isDone) {
+            const session = getActiveSession();
+            if (!session) return;
+            const ex = session.exercises.find(e => e.id === exId);
+            ex.logs[idx].done = isDone;
+            saveSessions();
+            renderActiveSession();
+        }
+
+        function updateLogField(exId, idx, field, value) {
+            const session = getActiveSession();
+            if (!session) return;
+            const ex = session.exercises.find(e => e.id === exId);
+            ex.logs[idx][field] = value;
+            saveSessions();
+        }
+
+        function updateExerciseNote(exId, value) {
+            const session = getActiveSession();
+            if (!session) return;
+            const ex = session.exercises.find(e => e.id === exId);
+            ex.notes = value;
+            saveSessions();
+        }
+
+        function updateSessionNote(value) {
+            const session = getActiveSession();
+            if (!session) return;
+            session.sessionNote = value;
+            saveSessions();
+        }
+
+        function updateProgressBar(done, total) {
+            document.getElementById('progress-text').textContent = `${done} / ${total} series`;
+            const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+        }
+
+        function finishAndSaveSession() {
+            const session = getActiveSession();
+            if (!session) {
+                showToast('No hay sesión en este día');
+                return;
+            }
+
+            const completedExercises = session.exercises.map(ex => ({
+                name: ex.name,
+                notes: ex.notes,
+                sets: ex.logs
+                    .map((l, i) => ({ ...l, setNum: i + 1, prescribed: getActivePrescription(ex.prescriptions[i]).kg }))
+                    .filter((l, i) => l.done || l.weight !== '' || (!getActivePrescription(ex.prescriptions[i]).skipped && l.reps !== '' && l.done))
+            })).filter(ex => ex.sets.length > 0);
+
+            if (!completedExercises.length) {
+                showToast('Marca o anota al menos una serie antes de guardar');
+                return;
+            }
+
+            const entry = {
+                id: 'hist-' + Date.now(),
+                date: new Date().toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+                title: session.title && session.title !== session.date ? `${session.date} · ${session.title}` : session.date,
+                mode: readinessMode === 'fresh' ? 'Modo Fresco' : 'Post-Guardia',
+                sessionNote: session.sessionNote || '',
+                exercises: completedExercises
+            };
+
+            history.unshift(entry);
+            saveHistory();
+
+            session.exercises.forEach(ex => ex.logs.forEach(l => l.done = false));
+            saveSessions();
+            renderActiveSession();
+            showToast('Sesión guardada en Historial');
+            switchTab('history');
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('history-container');
+            if (!history.length) {
+                container.innerHTML = `<div class="bg-marble border border-bronze rounded-xl p-6 text-center text-sm text-inkMuted">Aún no hay sesiones registradas.</div>`;
+                return;
+            }
+
+            container.innerHTML = history.map(h => {
+                const exList = h.exercises.map(ex => {
+                    const summary = ex.sets.map(st => `S${st.setNum}: ${st.weight || st.prescribed || '-'}×${st.reps || '-'}`).join(' · ');
+                    const noteLine = ex.notes ? `<div class="text-[11px] text-inkMuted italic mt-0.5">"${ex.notes}"</div>` : '';
+                    return `
+                        <div class="py-1.5 border-b border-bronzeLight/50 last:border-0">
+                            <div class="text-xs font-bold text-ink">${ex.name}</div>
+                            <div class="text-[11px] font-mono text-terracotta mt-0.5">${summary}</div>
+                            ${noteLine}
+                        </div>
+                    `;
+                }).join('');
+
+                const badgeClass = h.mode === 'Modo Fresco'
+                    ? 'bg-olive/10 text-olive border-olive/30'
+                    : 'bg-terracotta/10 text-terracotta border-terracotta/30';
+
+                return `
+                    <div class="bg-marble border border-bronze rounded-xl p-4 space-y-2 shadow-sm">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h3 class="font-serif text-sm font-bold text-ink">${h.title}</h3>
+                                <p class="text-[11px] text-inkMuted capitalize">${h.date}</p>
+                            </div>
+                            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${badgeClass}">${h.mode}</span>
+                        </div>
+                        ${h.sessionNote ? `<div class="text-xs bg-parchment border border-bronzeLight rounded-lg px-2.5 py-1.5 text-inkMuted italic">${h.sessionNote}</div>` : ''}
+                        <div class="pt-1">${exList}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function exportBackupJSON() {
+            const payload = {
+                app: 'Palaestra',
+                exportedAt: new Date().toISOString(),
+                sessions,
+                history
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `palaestra-backup-${getTodayISO()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+
+            const nowLabel = new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+            localStorage.setItem(STORAGE_KEY_LAST_BACKUP, nowLabel);
+            updateLastBackupLabel();
+            showToast('Copia JSON exportada');
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const data = JSON.parse(reader.result);
+                    if (Array.isArray(data.sessions)) {
+                        sessions = data.sessions;
+                        saveSessions();
+                    }
+                    if (Array.isArray(data.history)) {
+                        history = data.history;
+                        saveHistory();
+                    }
+                    renderCalendar();
+                    renderActiveSession();
+                    renderHistory();
+                    showToast('Copia JSON importada');
+                } catch (err) {
+                    showToast('Archivo JSON no válido');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // Botón unificado: Si hay JSON lo fusiona por fecha; si está vacío crea el día en blanco
+        function saveOrMergeSession() {
+            const chosenDate = document.getElementById('new-session-date').value || getTodayISO();
+            const raw = document.getElementById('paste-json-input').value.trim();
+
+            if (!raw) {
+                const existing = sessions.find(s => s.date === chosenDate);
+                if (!existing) {
+                    sessions.push({
+                        id: `sess-${chosenDate}`,
+                        date: chosenDate,
+                        title: chosenDate,
+                        sessionNote: '',
+                        exercises: []
+                    });
+                    saveSessions();
+                }
+                selectedDate = chosenDate;
+                const [y, m] = selectedDate.split('-').map(Number);
+                calendarViewDate = new Date(y, m - 1, 1);
+                renderCalendar();
+                renderActiveSession();
+                switchTab('today');
+                showToast(`Día ${chosenDate} listo`);
+                return;
+            }
+
+            try {
+                let cleaned = raw
+                    .replace(/```json/gi, '')
+                    .replace(/```/g, '')
+                    .replace(/[\u201C\u201D]/g, '"')
+                    .replace(/[\u2018\u2019]/g, "'")
+                    .trim();
+
+                const firstBracket = cleaned.indexOf('[');
+                const firstBrace = cleaned.indexOf('{');
+                let startIdx = -1;
+                let endIdx = -1;
+
+                if (firstBracket !== -1 && (firstBrace === -1 || firstBracket < firstBrace)) {
+                    startIdx = firstBracket;
+                    endIdx = cleaned.lastIndexOf(']');
+                } else if (firstBrace !== -1) {
+                    startIdx = firstBrace;
+                    endIdx = cleaned.lastIndexOf('}');
+                }
+
+                if (startIdx !== -1 && endIdx !== -1 && endIdx > startIdx) {
+                    cleaned = cleaned.slice(startIdx, endIdx + 1);
+                }
+
+                const parsed = JSON.parse(cleaned);
+                const incoming = Array.isArray(parsed)
+                    ? parsed
+                    : (Array.isArray(parsed.sessions) ? parsed.sessions : [parsed]);
+
+                let addedOrUpdated = 0;
+                let lastDate = chosenDate;
+
+                incoming.forEach((sess, sIdx) => {
+                    if (!sess || typeof sess !== 'object') return;
+                    const rawExercises = Array.isArray(sess.exercises)
+                        ? sess.exercises
+                        : (Array.isArray(sess.ejercicios) ? sess.ejercicios : []);
+                    if (!rawExercises.length) return;
+
+                    const sessDate = /^\d{4}-\d{2}-\d{2}$/.test(sess.date || '')
+                        ? sess.date
+                        : (/^\d{4}-\d{2}-\d{2}$/.test((sess.title || '').slice(0, 10))
+                            ? sess.title.slice(0, 10)
+                            : chosenDate);
+
+                    const id = sess.id || `sess-${sessDate}`;
+                    const normalizedExercises = rawExercises.map((ex, eIdx) => {
+                        const prescriptions = Array.isArray(ex.prescriptions) ? ex.prescriptions : [];
+                        const logs = Array.isArray(ex.logs) && ex.logs.length === prescriptions.length
+                            ? ex.logs
+                            : prescriptions.map(() => ({ done: false, weight: '', reps: '' }));
+                        return {
+                            id: ex.id || `${id}-ex-${eIdx}`,
+                            block: ex.block || ex.bloque || 'Bloque',
+                            name: ex.name || ex.nombre || 'Ejercicio',
+                            targetSummary: ex.targetSummary || '',
+                            tiredSummary: ex.tiredSummary || '',
+                            notes: ex.notes || '',
+                            prescriptions,
+                            logs
+                        };
+                    });
+
+                    const newSessionObj = {
+                        id,
+                        date: sessDate,
+                        title: sess.title || sessDate,
+                        sessionNote: sess.sessionNote || '',
+                        exercises: normalizedExercises
+                    };
+
+                    const existingIndex = sessions.findIndex(s => s.date === sessDate || s.id === id);
+                    if (existingIndex >= 0) {
+                        sessions[existingIndex] = newSessionObj;
+                    } else {
+                        sessions.push(newSessionObj);
+                    }
+                    lastDate = sessDate;
+                    addedOrUpdated++;
+                });
+
+                if (addedOrUpdated === 0) {
+                    showToast('No se encontraron sesiones con ejercicios válidos');
+                    return;
+                }
+
+                saveSessions();
+                selectedDate = lastDate;
+                const [y, m] = selectedDate.split('-').map(Number);
+                calendarViewDate = new Date(y, m - 1, 1);
+                document.getElementById('paste-json-input').value = '';
+                renderCalendar();
+                renderActiveSession();
+                switchTab('today');
+                showToast(`${addedOrUpdated} día(s) añadido(s)`);
+            } catch (err) {
+                console.error('Error JSON:', err);
+                showToast('Error de formato JSON: ' + err.message);
+            }
+        }
+
+        function copyJSONTemplate() {
+            const text = `Dame las próximas sesiones en este formato JSON exacto para pegarlas en mi app Palaestra (usa la fecha YYYY-MM-DD en "date" y "title"):\n\n${JSON.stringify(JSON_TEMPLATE, null, 2)}`;
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast('Plantilla JSON copiada');
+            } catch (e) {
+                showToast('No se pudo copiar automáticamente');
+            }
+            document.body.removeChild(temp);
+        }
+
+        function clearHistoryConfirm() {
+            if (!history.length) return;
+            history = [];
+            saveHistory();
+            renderHistory();
+            showToast('Historial vaciado');
+        }
+
+        function openAddExerciseModal() {
+            document.getElementById('modal-add-exercise').classList.remove('hidden');
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function confirmAddExercise() {
+            const block = document.getElementById('new-ex-block').value.trim() || 'Bloque extra';
+            const name = document.getElementById('new-ex-name').value.trim();
+            const setsCount = Math.max(1, Math.min(10, parseInt(document.getElementById('new-ex-sets').value, 10) || 3));
+            const reps = document.getElementById('new-ex-reps').value.trim() || '8';
+            const kgRaw = document.getElementById('new-ex-kg').value.trim();
+            const kgLabel = kgRaw ? (kgRaw.includes('kg') ? kgRaw : `${kgRaw} kg`) : 'BW';
+            const cue = document.getElementById('new-ex-cue').value.trim() || 'RIR 1–2';
+
+            if (!name) {
+                showToast('Escribe el nombre del ejercicio');
+                return;
+            }
+
+            const session = ensureSessionForSelectedDate();
+            const prescriptions = Array.from({ length: setsCount }, () => ({
+                targetKg: kgLabel,
+                copyKg: kgRaw.replace(/[^\d.]/g, ''),
+                targetReps: reps,
+                cue
+            }));
+            const logs = Array.from({ length: setsCount }, () => ({ done: false, weight: '', reps: '' }));
+
+            session.exercises.push({
+                id: 'ex-' + Date.now(),
+                block,
+                name,
+                targetSummary: `${setsCount} series × ${reps} · ${kgLabel}`,
+                tiredSummary: `${Math.max(1, setsCount - 1)}–${setsCount} series · recorte post-guardia`,
+                notes: '',
+                prescriptions,
+                logs
+            });
+
+            saveSessions();
+            renderCalendar();
+            renderActiveSession();
+            closeModal('modal-add-exercise');
+            document.getElementById('new-ex-name').value = '';
+            document.getElementById('new-ex-kg').value = '';
+            document.getElementById('new-ex-cue').value = '';
+            showToast('Ejercicio añadido');
+        }
+
+        function startTimer(seconds) {
+            clearInterval(timerInterval);
+            timerSecondsLeft = seconds;
+            timerPaused = false;
+            updateTimerUI();
+            timerInterval = setInterval(() => {
+                if (!timerPaused) {
+                    timerSecondsLeft--;
+                    updateTimerUI();
+                    if (timerSecondsLeft <= 0) {
+                        clearInterval(timerInterval);
+                        timerInterval = null;
+                        showToast('Descanso completado');
+                        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+                    }
+                }
+            }, 1000);
+        }
+
+        function toggleTimerPause() {
+            if (!timerInterval && timerSecondsLeft <= 0) return;
+            timerPaused = !timerPaused;
+            updateTimerUI();
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerSecondsLeft = 0;
+            timerPaused = false;
+            updateTimerUI();
+        }
+
+        function updateTimerUI() {
+            const m = String(Math.floor(timerSecondsLeft / 60)).padStart(2, '0');
+            const s = String(timerSecondsLeft % 60).padStart(2, '0');
+            document.getElementById('timer-display').textContent = `${m}:${s}`;
+            const dot = document.getElementById('timer-dot');
+            if (timerSecondsLeft > 0 && !timerPaused) {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-terracotta animate-pulse';
+            } else if (timerSecondsLeft > 0 && timerPaused) {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-bronze';
+            } else {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-bronzeLight';
+            }
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
